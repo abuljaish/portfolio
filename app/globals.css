@@ -407,3 +407,12 @@ button:focus-visible,a:focus-visible { outline:3px solid #4d5d50; outline-offset
   .home.has-box-intro .box-row-1 .box-cube { animation:none; }
   .resume-paper-window.is-open .resume-paper { transition-delay:0s; }
 }
+
+.project-ticket-link {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
