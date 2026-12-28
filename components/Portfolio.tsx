@@ -924,6 +924,7 @@ export default function Portfolio() {
   const [opening, setOpening] = useState<Section | null>(null);
   const [gridColorIndex, setGridColorIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showBoxIntro, setShowBoxIntro] = useState(true);
   const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -970,6 +971,7 @@ export default function Portfolio() {
 
   function openSection(next: Section) {
     setMenuOpen(false);
+    setShowBoxIntro(false);
     setOpening(next);
     if (navigationTimer.current) clearTimeout(navigationTimer.current);
     navigationTimer.current = setTimeout(() => {
@@ -1052,7 +1054,16 @@ export default function Portfolio() {
 
       <AnimatePresence mode="wait">
         {!section ? (
-          <motion.div className="home" key="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div
+            className={showBoxIntro ? "home has-box-intro" : "home"}
+            key="home"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onAnimationEnd={(event) => {
+              if (event.animationName === "projects-box-intro") setShowBoxIntro(false);
+            }}
+          >
             <div className={`perspective-grid grid-tint-${gridColorIndex}`} aria-hidden="true" />
             <section className="home-intro" aria-label="Quick overview">
               <div className="home-intro-kicker">
