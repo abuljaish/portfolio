@@ -241,7 +241,7 @@ function InteractiveBox({
         onPointerLeave={() => setIsHovered(false)}
         onPointerDownCapture={(event) => {
           if (
-            event.pointerType !== "mouse" ||
+            !event.isPrimary ||
             event.button !== 0 ||
             (event.target instanceof Element && event.target.closest("a"))
           ) return;
@@ -262,11 +262,15 @@ function InteractiveBox({
 
           const deltaX = event.clientX - drag.startX;
           const deltaY = event.clientY - drag.startY;
-          if (!drag.moved && Math.hypot(deltaX, deltaY) < 4) return;
+          const isTouch = event.pointerType === "touch";
+          if (!drag.moved) {
+            if (isTouch && (Math.abs(deltaX) < 7 || Math.abs(deltaX) <= Math.abs(deltaY))) return;
+            if (!isTouch && Math.hypot(deltaX, deltaY) < 4) return;
+          }
 
           drag.moved = true;
           setIsDragging(true);
-          setYaw(drag.yaw + deltaX * 0.6);
+          setYaw(drag.yaw + deltaX * (isTouch ? 0.9 : 0.6));
         }}
         onPointerUp={(event) => {
           const drag = dragRef.current;
@@ -276,7 +280,8 @@ function InteractiveBox({
           draggedRef.current = drag.moved;
           setIsDragging(false);
         }}
-        onPointerCancel={() => {
+        onPointerCancel={(event) => {
+          if (dragRef.current?.pointerId !== event.pointerId) return;
           dragRef.current = null;
           draggedRef.current = false;
           setIsDragging(false);
@@ -513,12 +518,18 @@ function ProjectDetails({ project, onHome, onProjects }: { project: Project; onH
             )}
             <div className="detail-actions">
               {project.live ? (
-                <a href={project.live} target="_blank" rel="noreferrer">Live Website <ArrowUpRight size={15} /></a>
+                <a href={project.live} target="_blank" rel="noreferrer">
+                  <span>Live Website</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
               ) : (
                 <button type="button" disabled title="Live website URL not provided">Live Website</button>
               )}
               {project.source ? (
-                <a href={project.source} target="_blank" rel="noreferrer">Source Code <ArrowUpRight size={15} /></a>
+                <a href={project.source} target="_blank" rel="noreferrer">
+                  <span>Source Code</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
               ) : (
                 <button type="button" disabled title="Source code URL not provided">Source Code</button>
               )}

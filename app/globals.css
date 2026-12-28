@@ -87,7 +87,7 @@ button:focus-visible,a:focus-visible { outline:3px solid #4d5d50; outline-offset
 .box-row-4 { top:calc(var(--box-height) * 3); z-index:2; }
 .box-row-5 { top:calc(var(--box-height) * 4); z-index:1; }
 .interactive-box,.interactive-box * { cursor:grab; }
-.interactive-box { position:relative; appearance:none; width:var(--box-width); height:var(--box-height); border:0; padding:0; background:none; color:#f1e7d0; user-select:none; transform:translateZ(calc(var(--box-depth) / 2)); transform-style:preserve-3d; }
+.interactive-box { position:relative; appearance:none; width:var(--box-width); height:var(--box-height); border:0; padding:0; background:none; color:#f1e7d0; user-select:none; touch-action:pan-y pinch-zoom; transform:translateZ(calc(var(--box-depth) / 2)); transform-style:preserve-3d; }
 .interactive-box.is-dragging,.interactive-box.is-dragging * { cursor:grabbing; }
 .box-cube { position:absolute; inset:0; display:block; transform:translate3d(calc(var(--box-start-x,0px) + var(--box-shift-x,0px)),var(--box-shift-y,0px),calc(var(--box-shift-z,0px) - var(--box-depth) / 2)) rotateY(var(--box-rotate-y,0deg)); transform-origin:center; transform-style:preserve-3d; transition:transform .42s cubic-bezier(.2,.8,.2,1); }
 .interactive-box.is-dragging .box-cube { transition:none; }
@@ -210,8 +210,9 @@ button:focus-visible,a:focus-visible { outline:3px solid #4d5d50; outline-offset
 .detail-list li { padding:12px 0; border-bottom:1px solid #e2e4e7; font-size:13px; }
 .detail-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .detail-actions a,.detail-actions button { display:flex; align-items:center; gap:16px; padding:13px 16px; border:1px solid #25252a; text-decoration:none; color:#25252a; background:#fff; font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
-.detail-actions a { transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease; }
-.detail-actions a:hover,.detail-actions a:focus-visible { background:#25252a; color:#fff; box-shadow:4px 4px 0 rgba(37,37,42,.16); transform:translateY(-2px); }
+.detail-actions a { transition:transform .18s ease,box-shadow .18s ease; }
+.detail-actions a:is(:hover,:focus-visible) { background:#000; color:#fff; box-shadow:4px 4px 0 rgba(37,37,42,.16); transform:translateY(-2px); }
+.detail-actions a:is(:hover,:focus-visible) > :is(span,svg) { color:#fff; }
 .detail-actions a:focus-visible { outline:2px solid #25252a; outline-offset:3px; }
 .detail-actions button:disabled { border-color:#c8cbd0; color:#797d83; cursor:not-allowed; }
 .resume-stage { min-height:620px; display:flex; flex-direction:column; align-items:center; padding-top:55px; position:relative; }
@@ -315,8 +316,6 @@ button:focus-visible,a:focus-visible { outline:3px solid #4d5d50; outline-offset
 .section-dark .detail-screen { color:#25252a; }
 .section-dark .detail-screen .detail-list ul,.section-dark .detail-screen .detail-list li { border-color:#e2e4e7; }
 .section-dark .detail-screen .detail-block p,.section-dark .detail-screen .detail-list p { color:#777267; }
-.section-dark .detail-screen .detail-actions a,.section-dark .detail-screen .detail-actions button { color:#25252a; border-color:#25252a; }
-.section-dark .detail-screen .detail-actions button:disabled { border-color:#c8cbd0; color:#797d83; }
 .section-dark .download-action { color:#f3efe5; border-color:currentColor; }
 .project-ticket,.experience-ticket,.skill-ticket,.note-card,.resume-paper { color:var(--ink); }
 
@@ -341,7 +340,7 @@ button:focus-visible,a:focus-visible { outline:3px solid #4d5d50; outline-offset
   .brand-lockup { gap:8px; }
   .brand-copy strong { font-size:20px; }
   .brand-copy small { font-size:10px; }
-  .home { width:calc(100% - 32px); padding:82px 0 88px; }
+  .home { width:calc(100% - 32px); align-content:start; gap:44px; padding:106px 0 88px; }
   .home-intro { padding-left:12px; }
   .home-intro-kicker { margin-bottom:10px; }
   .home-intro p { font-size:12px; line-height:1.5; }
@@ -349,7 +348,7 @@ button:focus-visible,a:focus-visible { outline:3px solid #4d5d50; outline-offset
   .home-footer { right:24px; bottom:22px; left:24px; }
   .home-footer > button { font-size:12px; }
   .perspective-grid { left:-95%; width:290%; height:155vh; opacity:.62; transform:perspective(1400px) rotateX(62deg) rotateZ(-16deg); }
-  .box-stack { width:100%; }
+  .box-stack { --box-height:clamp(48px,7.5svh,58px); width:100%; }
   .section-shell { padding:90px 18px 50px; }
   .section-header h1 { font-size:44px; }
   .collection-stage { padding-top:50px; min-height:700px; }
