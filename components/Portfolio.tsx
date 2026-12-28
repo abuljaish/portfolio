@@ -1082,14 +1082,16 @@ export default function Portfolio() {
             </section>
             <BoxStack onOpen={openSection} opening={opening} />
             <footer className="home-footer">
-              <button
-                type="button"
-                className="name-easter-egg"
-                onClick={() => setGridColorIndex((index) => (index + 1) % 4)}
-                aria-label="Abul Jaish — change grid color"
-              >
-                <span className="name-visible" data-glitch="ABUL JAISH">ABUL JAISH</span>
-              </button>
+              <h1>
+                <button
+                  type="button"
+                  className="name-easter-egg"
+                  onClick={() => setGridColorIndex((index) => (index + 1) % 4)}
+                  aria-label="Abul Jaish — change grid color"
+                >
+                  <span className="name-visible" data-glitch="ABUL JAISH">ABUL JAISH</span>
+                </button>
+              </h1>
               <button type="button" onClick={() => openSection("contact")}>GET IN TOUCH</button>
             </footer>
           </motion.div>

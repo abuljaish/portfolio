@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
+import { profile } from "@/data/portfolio";
+import { homeUrl, siteOrigin } from "./site-url";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,8 +27,18 @@ const brandNameFont = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "Abul Jaish — AI & Software",
-  description: "Portfolio of Abul Jaish, aspiring AI engineer and application developer.",
+  title: "Abul Jaish | Aspiring AI Engineer",
+  description:
+    "Explore Abul Jaish's portfolio, featuring AI applications, software development projects, technical skills, and professional experience.",
+  authors: [{ name: profile.name }],
+  metadataBase: new URL(siteOrigin),
+  alternates: { canonical: homeUrl },
+  openGraph: {
+    type: "website",
+    url: homeUrl,
+    siteName: "Abul Jaish Portfolio",
+  },
+  twitter: { card: "summary" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

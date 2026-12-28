@@ -48,7 +48,7 @@ button:focus-visible,a:focus-visible { outline:3px solid #4d5d50; outline-offset
 .home-intro strong { color:var(--ink); font-weight:600; }
 .home-footer { position:fixed; z-index:30; right:clamp(34px,4vw,56px); bottom:30px; left:clamp(34px,4vw,56px); display:flex; align-items:center; justify-content:space-between; color:var(--brand-ink); }
 .home-footer button { font-family:inherit; font-size:clamp(13px,1.35vw,17px); font-weight:400; letter-spacing:.1em; }
-.home-footer > button { display:flex; align-items:center; height:36px; padding:0; border:0; background:none; color:inherit; cursor:pointer; line-height:1; }
+.home-footer button { display:flex; align-items:center; height:36px; padding:0; border:0; background:none; color:inherit; cursor:pointer; line-height:1; }
 .home-footer button:hover { text-decoration:underline; text-underline-offset:5px; }
 .home-footer .name-easter-egg { position:relative; z-index:1; text-align:left; }
 .home-footer .name-easter-egg:hover { text-decoration:none; }
@@ -352,7 +352,7 @@ button:focus-visible,a:focus-visible { outline:3px solid #4d5d50; outline-offset
   .home-intro p { font-size:12px; line-height:1.5; }
   .home-intro p+p { margin-top:10px; }
   .home-footer { position:relative; inset:auto; margin:56px 8px 0; }
-  .home-footer > button { font-size:12px; }
+  .home-footer button { font-size:12px; }
   .perspective-grid { left:-95%; width:290%; height:155vh; opacity:.62; transform:perspective(1400px) rotateX(62deg) rotateZ(-16deg); }
   .box-stack { --box-height:clamp(48px,7.5svh,58px); width:100%; }
   .section-shell { padding:90px 18px 50px; }
