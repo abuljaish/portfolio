@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import SiteNavigation from "@/components/SiteNavigation";
 import type { Project } from "@/data/portfolio";
 
 export default function ProjectDetailPage({
@@ -22,6 +23,7 @@ export default function ProjectDetailPage({
       }}
     >
       <div className="paper-grain" />
+      <SiteNavigation />
 
       <motion.main
         className="section-shell"

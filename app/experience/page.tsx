@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Briefcase } from "lucide-react";
 import Link from "next/link";
+import SiteNavigation from "@/components/SiteNavigation";
 import { experiences } from "@/data/portfolio";
 
 function Breadcrumbs() {
@@ -86,6 +87,7 @@ export default function ExperiencePage() {
   return (
     <main className="site section-active section-dark">
       <div className="paper-grain" />
+      <SiteNavigation />
 
       <motion.main
         className="section-shell"

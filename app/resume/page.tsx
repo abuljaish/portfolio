@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
+import SiteNavigation from "@/components/SiteNavigation";
 import { profile } from "@/data/portfolio";
 
 export default function ResumePage() {
@@ -13,6 +14,7 @@ export default function ResumePage() {
   return (
     <main className="site section-active section-dark">
       <div className="paper-grain" />
+      <SiteNavigation />
 
       <motion.div
         className="section-shell"

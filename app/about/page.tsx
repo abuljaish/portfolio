@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Briefcase, Code2, Compass, FileText, Folder, type LucideIcon } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 
+import SiteNavigation from "@/components/SiteNavigation";
 import { profile, skillGroups } from "@/data/portfolio";
 
 import {
@@ -301,6 +302,7 @@ export default function AboutPage() {
       }}
     >
       <div className="paper-grain" />
+      <SiteNavigation />
 
       <SectionShell title="About me">
         <div className="about-layout">

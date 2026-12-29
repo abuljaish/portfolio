@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowUpRight, Folder } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 
+import SiteNavigation from "@/components/SiteNavigation";
 import { projects, type Project } from "@/data/portfolio";
 
 function Breadcrumbs({ project }: { project?: string }) {
@@ -232,6 +233,7 @@ export default function ProjectsPage() {
       }}
     >
       <div className="paper-grain" />
+      <SiteNavigation />
 
       <SectionShell title="Projects">
         <div

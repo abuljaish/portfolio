@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowUpRight, Mail, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import SiteNavigation from "@/components/SiteNavigation";
 import { profile } from "@/data/portfolio";
 
 import {
@@ -219,6 +220,7 @@ export default function ContactPage() {
       }}
     >
       <div className="paper-grain" />
+      <SiteNavigation />
 
       <SectionShell title="Let's connect.">
         <div className="contact-layout phone-layout">
