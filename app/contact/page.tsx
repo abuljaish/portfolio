@@ -1,7 +1,7 @@
 
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Mail, X } from "lucide-react";
@@ -97,7 +97,7 @@ function Breadcrumbs() {
 
         <li>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Let's connect</span>
+          <span aria-current="page">Let&apos;s connect</span>
         </li>
       </ol>
     </nav>
@@ -135,6 +135,21 @@ function SectionShell({
 
 export default function ContactPage() {
   const [showEmail, setShowEmail] = useState(false);
+  const [showUnstop, setShowUnstop] = useState(false);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    let dismissTimeout: number | undefined;
+    const showTimeout = window.setTimeout(() => {
+      setShowUnstop(true);
+      dismissTimeout = window.setTimeout(() => setShowUnstop(false), 5000);
+    }, 2000);
+
+    return () => {
+      window.clearTimeout(showTimeout);
+      window.clearTimeout(dismissTimeout);
+    };
+  }, []);
 
   // Contact applications
   const contactApps = [
@@ -244,7 +259,7 @@ export default function ContactPage() {
                   <div className="phone-orbit phone-orbit-two" />
 
                   <div className="phone-wallpaper-copy">
-                    <small>LET'S BUILD WHAT'S NEXT</small>
+                    <small>LET&apos;S BUILD WHAT&apos;S NEXT</small>
 
                     <strong>
                       {profile.name.split(" ").map((part, index) => (
@@ -314,6 +329,57 @@ export default function ContactPage() {
                 </div>
 
                 <div className="phone-home-indicator" />
+
+                <div role="status">
+                  <AnimatePresence>
+                    {showUnstop && (
+                      <motion.div
+                        className="phone-unstop-notice"
+                        initial={{
+                          opacity: 0,
+                          y: reduceMotion ? 0 : -104,
+                          scale: reduceMotion ? 1 : 0.93,
+                        }}
+                        animate={{
+                          opacity: 1,
+                          y: 0,
+                          scale: 1,
+                          transition: reduceMotion
+                            ? { duration: 0.15 }
+                            : {
+                                type: "spring",
+                                stiffness: 420,
+                                damping: 25,
+                                opacity: { duration: 0.14 },
+                              },
+                        }}
+                        exit={{
+                          opacity: 0,
+                          y: reduceMotion ? 0 : -104,
+                          scale: reduceMotion ? 1 : 0.97,
+                          transition: {
+                            duration: reduceMotion ? 0.15 : 0.28,
+                            ease: [0.4, 0, 1, 1],
+                          },
+                        }}
+                      >
+                        <Image
+                          src="/unstop-logo.svg"
+                          alt=""
+                          width={28}
+                          height={28}
+                        />
+                        <div className="phone-unstop-copy">
+                          <div className="phone-unstop-meta">
+                            <span>Unstop</span>
+                            <span aria-hidden="true">now</span>
+                          </div>
+                          <strong>JIA from Unstop got fired</strong>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
 
                 {/* Email Notification */}
                 <AnimatePresence>

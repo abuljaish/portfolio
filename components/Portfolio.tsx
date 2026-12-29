@@ -1,9 +1,18 @@
+
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  ArrowUpRight,
+  Briefcase,
+  FileText,
+  Menu,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { experiences } from "@/data/portfolio";
 
 type Section = "projects" | "resume" | "experience" | "about" | "contact";
 
@@ -187,11 +196,13 @@ function InteractiveBox({
   color,
   index,
   onOpen,
+  onOpened,
   opening,
   transitioning,
 }: (typeof boxItems)[number] & {
   index: number;
   onOpen: () => void;
+  onOpened: () => void;
   opening: boolean;
   transitioning: boolean;
 }) {
@@ -214,11 +225,26 @@ function InteractiveBox({
     <motion.div
       className={`box-row box-row-${index + 1}`}
       initial={false}
+      variants={{
+        opening: {
+          opacity: 1,
+          y: -42,
+          z: 150,
+          scale: 1.18,
+          zIndex: 20,
+          transition: {
+            duration: 0.32,
+            ease: [0.25, 0.2, 0.65, 0.9],
+            zIndex: { duration: 0 },
+          },
+        },
+        hidden: { opacity: 0, transition: { duration: 0.2 } },
+      }}
       animate={
         opening
-          ? { opacity: 1, y: -42, z: 150, scale: 1.18, zIndex: 20 }
+          ? "opening"
           : transitioning
-            ? { opacity: 0.12, y: 18, scale: 0.94, zIndex: rowZIndex }
+            ? "hidden"
             : {
                 opacity: 1,
                 x: isHovered ? 6 : 0,
@@ -227,14 +253,18 @@ function InteractiveBox({
               }
       }
       transition={{
-        delay: opening ? boxStaggerDelay : boxStaggerDelay * index,
+        delay: boxStaggerDelay * index,
         duration: boxAnimationDuration,
         ease: [0.22, 1, 0.36, 1],
         zIndex: { duration: 0 },
       }}
+      onAnimationComplete={(definition) => {
+        if (opening && definition === "opening") onOpened();
+      }}
     >
       <motion.button
         type="button"
+        disabled={transitioning}
         className={`interactive-box${isDragging ? " is-dragging" : ""}`}
         style={{ "--box-color": color } as CSSProperties}
         onPointerEnter={(event) => {
@@ -396,9 +426,11 @@ function InteractiveBox({
 
 function BoxStack({
   onOpen,
+  onOpened,
   opening,
 }: {
   onOpen: (section: Section) => void;
+  onOpened: (section: Section) => void;
   opening: Section | null;
 }) {
   return (
@@ -416,6 +448,7 @@ function BoxStack({
             {...box}
             index={index}
             onOpen={() => onOpen(box.id)}
+            onOpened={() => onOpened(box.id)}
             opening={opening === box.id}
             transitioning={opening !== null}
           />
@@ -425,21 +458,352 @@ function BoxStack({
   );
 }
 
+type HolderIcon = "resume" | "experience";
+
+const holderIcons: Record<HolderIcon, LucideIcon> = {
+  resume: FileText,
+  experience: Briefcase,
+};
+
+function CardHolder({
+  title,
+  icon,
+  items = [title],
+  open,
+  onOpen,
+}: {
+  title: string;
+  icon: HolderIcon;
+  items?: string[];
+  open: boolean;
+  onOpen: () => void;
+}) {
+  const HolderIconComponent = holderIcons[icon];
+
+  return (
+    <motion.button
+      type="button"
+      className={`card-holder holder-red ${open ? "is-open" : ""}`}
+      onClick={onOpen}
+      whileHover={!open ? { y: -7, rotateZ: -0.5 } : undefined}
+      whileTap={{ scale: 0.985 }}
+      aria-expanded={open}
+      aria-label={`${open ? "Close" : "Open"} ${title} card holder`}
+    >
+      <span className="card-holder-inner">
+        <span className="holder-back" />
+
+        {items.length > 0 && (
+          <span
+            className="holder-preview"
+            style={{ "--card-count": items.length } as CSSProperties}
+            aria-hidden="true"
+          >
+            {items.map((item, index) => (
+              <span
+                className="holder-preview-card"
+                key={`${item}-${index}`}
+                style={{ "--card-index": index } as CSSProperties}
+              >
+                <strong>{item}</strong>
+              </span>
+            ))}
+          </span>
+        )}
+
+        <span className="holder-front">
+          <span className="holder-border" />
+          <span className="holder-label">{title}</span>
+          <span className="holder-emblem" aria-hidden="true">
+            <HolderIconComponent size={19} strokeWidth={1.5} />
+          </span>
+        </span>
+      </span>
+    </motion.button>
+  );
+}
+
+type BreadcrumbItem = {
+  label: string;
+  onClick?: () => void;
+};
+
+function getHistoryDetailId(state: unknown, key: string): string | null {
+  if (typeof state !== "object" || state === null || !(key in state)) {
+    return null;
+  }
+
+  const value = (state as Record<string, unknown>)[key];
+
+  return typeof value === "string" ? value : null;
+}
+
+function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+  return (
+    <nav className="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        {items.map((item, index) => (
+          <li key={`${item.label}-${index}`}>
+            {index > 0 && <span aria-hidden="true">/</span>}
+
+            {item.onClick ? (
+              <button type="button" onClick={item.onClick}>
+                {item.label}
+              </button>
+            ) : (
+              <span
+                aria-current={index === items.length - 1 ? "page" : undefined}
+              >
+                {item.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function SectionShell({
+  title,
+  onBack,
+  children,
+  showHeader = true,
+}: {
+  title: string;
+  onBack: () => void;
+  children: React.ReactNode;
+  showHeader?: boolean;
+}) {
+  return (
+    <motion.main
+      className="section-shell"
+      initial={{ opacity: 0, scale: 0.97, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.98, y: 12 }}
+      transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {showHeader && (
+        <header className="section-header">
+          <Breadcrumbs
+            items={[
+              { label: "Home", onClick: onBack },
+              { label: title },
+            ]}
+          />
+          <h1>{title}</h1>
+        </header>
+      )}
+
+      {children}
+    </motion.main>
+  );
+}
+
+function ExperienceSection({ onBack }: { onBack: () => void }) {
+  const [open, setOpen] = useState(false);
+
+  const [selected, setSelected] = useState<
+    (typeof experiences)[number] | null
+  >(() => {
+    const experienceId =
+      typeof window === "undefined"
+        ? null
+        : getHistoryDetailId(window.history.state, "experienceId");
+
+    return experienceId
+      ? experiences.find((item) => item.id === experienceId) ?? null
+      : null;
+  });
+
+  function closeExperience() {
+    window.history.back();
+  }
+
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (
+        event.key === "Escape" &&
+        getHistoryDetailId(window.history.state, "experienceId")
+      ) {
+        window.history.back();
+      }
+    }
+
+    function handlePopState(event: PopStateEvent) {
+      const experienceId = getHistoryDetailId(event.state, "experienceId");
+
+      setSelected(
+        experienceId
+          ? experiences.find((item) => item.id === experienceId) ?? null
+          : null
+      );
+    }
+
+    window.addEventListener("keydown", handleEscape);
+    window.addEventListener("popstate", handlePopState);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
+  function openExperience(item: (typeof experiences)[number]) {
+    window.history.pushState(
+      { section: "experience", experienceId: item.id },
+      "",
+      "#experience"
+    );
+
+    setSelected(item);
+  }
+
+  return (
+    <SectionShell
+      title="Experience"
+      onBack={onBack}
+      showHeader={!selected}
+    >
+      {selected ? (
+        <motion.div
+          className="detail-page"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
+          <Breadcrumbs
+            items={[
+              { label: "Home", onClick: onBack },
+              { label: "Experience", onClick: closeExperience },
+              { label: selected.role },
+            ]}
+          />
+
+          <article className="detail-screen experience-detail-screen">
+            <header className="experience-detail-heading">
+              <div className="experience-monogram" aria-hidden="true">
+                SMPYI
+              </div>
+
+              <div className="experience-heading-copy">
+                <h2>{selected.role}</h2>
+                <p>{selected.organisation}</p>
+                <span>
+                  {selected.period} / {selected.location}
+                </span>
+              </div>
+            </header>
+
+            <section className="experience-detail-section">
+              <h3>Overview</h3>
+              <p>{selected.description}</p>
+            </section>
+
+            <section className="experience-detail-section experience-contributions">
+              <h3>Key Contributions</h3>
+
+              <div className="experience-contribution-grid">
+                {selected.contributions.map((contribution) => (
+                  <article
+                    className="experience-contribution-card"
+                    key={contribution.title}
+                  >
+                    <h4>{contribution.title}</h4>
+                    <p>{contribution.description}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <footer className="experience-detail-footer">
+              <div className="technology-tags" aria-label="Technologies used">
+                {selected.technologies.map((technology) => (
+                  <span key={technology}>{technology}</span>
+                ))}
+              </div>
+            </footer>
+          </article>
+        </motion.div>
+      ) : (
+        <div
+          className={`collection-stage experience-stage ${
+            open ? "stage-open" : ""
+          }`}
+        >
+          <CardHolder
+            title="EXPERIENCE"
+            icon="experience"
+            items={experiences.map((item) => item.role)}
+            open={open}
+            onOpen={() => setOpen((value) => !value)}
+          />
+
+          <div className={`ticket-grid experience-grid ${open ? "is-visible" : ""}`}>
+            {experiences.map((item, index) => (
+              <motion.button
+                type="button"
+                key={item.id}
+                className="experience-ticket"
+                initial={false}
+                animate={
+                  open
+                    ? { opacity: 1, y: 0, rotate: 0 }
+                    : { opacity: 0, y: 70, rotate: 0 }
+                }
+                transition={{
+                  delay: open ? 0.15 + index * 0.12 : 0,
+                  duration: 0.55,
+                }}
+                onClick={() => openExperience(item)}
+              >
+                <span className="ticket-category">
+                  {item.organisation}
+                </span>
+
+                <strong>{item.role}</strong>
+
+                <span className="experience-date">
+                  {item.period} · {item.duration}
+                </span>
+
+                <span className="ticket-link">
+                  View details <ArrowUpRight size={14} />
+                </span>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      )}
+    </SectionShell>
+  );
+}
+
 export default function Portfolio() {
   const router = useRouter();
   const [opening, setOpening] = useState<Section | null>(null);
+  const [boxResetKey, setBoxResetKey] = useState(0);
   const [gridColorIndex, setGridColorIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showBoxIntro, setShowBoxIntro] = useState(true);
 
-  const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    function resetBoxes() {
+      setOpening(null);
+      setBoxResetKey((key) => key + 1);
+    }
+
+    function handlePageShow(event: PageTransitionEvent) {
+      if (event.persisted) resetBoxes();
+    }
+
+    window.addEventListener("pageshow", handlePageShow);
+
     return () => {
-      if (navigationTimer.current) {
-        clearTimeout(navigationTimer.current);
-      }
+      window.removeEventListener("pageshow", handlePageShow);
+      // Next.js can hide this page while keeping its React state.
+      resetBoxes();
     };
   }, []);
 
@@ -471,31 +835,25 @@ export default function Portfolio() {
     }
 
     window.addEventListener("keydown", handleEscape);
+
     return () => {
       window.removeEventListener("keydown", handleEscape);
     };
   }, []);
 
-  function resetNavigation() {
-    if (navigationTimer.current) {
-      clearTimeout(navigationTimer.current);
-      navigationTimer.current = null;
-    }
+  function openSection(next: Section) {
+    if (opening) return;
 
     setMenuOpen(false);
-    setOpening(null);
+    setShowBoxIntro(false);
+    setOpening(next);
+    router.prefetch(`/${next}`, { kind: "navigation" });
   }
 
-  function openSection(next: Section) {
-    resetNavigation();
-    setShowBoxIntro(false);
-
-    setOpening(next);
-    navigationTimer.current = setTimeout(() => {
-      navigationTimer.current = null;
-      setOpening(null);
-      router.push(`/${next}`);
-    }, (boxAnimationDuration + boxStaggerDelay) * 1000);
+  function goBack() {
+    setMenuOpen(false);
+    setOpening(null);
+    window.history.pushState({}, "", "/");
   }
 
   return (
@@ -506,7 +864,7 @@ export default function Portfolio() {
         <button
           type="button"
           className="brand-lockup"
-          onClick={resetNavigation}
+          onClick={goBack}
           aria-label="Return to portfolio home"
         >
           <GpuLogo />
@@ -616,7 +974,12 @@ export default function Portfolio() {
           </p>
         </section>
 
-        <BoxStack onOpen={openSection} opening={opening} />
+        <BoxStack
+          key={boxResetKey}
+          onOpen={openSection}
+          onOpened={(section) => router.push(`/${section}`)}
+          opening={opening}
+        />
 
         <footer className="home-footer">
           <h1>
