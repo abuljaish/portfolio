@@ -1,22 +1,11 @@
-
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
-import {
-  ArrowUpRight,
-  Briefcase,
-  Download,
-  FileText,
-  Menu,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { experiences, profile } from "@/data/portfolio";
 
 type Section = "projects" | "resume" | "experience" | "about" | "contact";
-type LocalSection = "resume";
 
 const boxItems: {
   id: Section;
@@ -72,6 +61,8 @@ const menuSections: { id: Section; label: string }[] = [
 
 const initialBoxYaws = [-4, 3, 18, 7, -2];
 const initialBoxOffsets = [-10, 9, -7, 8, -5];
+const boxAnimationDuration = 0.4;
+const boxStaggerDelay = 0.08;
 
 function GpuLogo() {
   return (
@@ -236,8 +227,8 @@ function InteractiveBox({
               }
       }
       transition={{
-        delay: 0.08 * index,
-        duration: 0.4,
+        delay: opening ? boxStaggerDelay : boxStaggerDelay * index,
+        duration: boxAnimationDuration,
         ease: [0.22, 1, 0.36, 1],
         zIndex: { duration: 0 },
       }}
@@ -434,382 +425,8 @@ function BoxStack({
   );
 }
 
-type HolderIcon = "resume" | "experience";
-
-const holderIcons: Record<HolderIcon, LucideIcon> = {
-  resume: FileText,
-  experience: Briefcase,
-};
-
-function CardHolder({
-  title,
-  icon,
-  items = [title],
-  open,
-  onOpen,
-}: {
-  title: string;
-  icon: HolderIcon;
-  items?: string[];
-  open: boolean;
-  onOpen: () => void;
-}) {
-  const HolderIconComponent = holderIcons[icon];
-
-  return (
-    <motion.button
-      type="button"
-      className={`card-holder holder-red ${open ? "is-open" : ""}`}
-      onClick={onOpen}
-      whileHover={!open ? { y: -7, rotateZ: -0.5 } : undefined}
-      whileTap={{ scale: 0.985 }}
-      aria-expanded={open}
-      aria-label={`${open ? "Close" : "Open"} ${title} card holder`}
-    >
-      <span className="card-holder-inner">
-        <span className="holder-back" />
-
-        {items.length > 0 && (
-          <span
-            className="holder-preview"
-            style={{ "--card-count": items.length } as CSSProperties}
-            aria-hidden="true"
-          >
-            {items.map((item, index) => (
-              <span
-                className="holder-preview-card"
-                key={`${item}-${index}`}
-                style={{ "--card-index": index } as CSSProperties}
-              >
-                <strong>{item}</strong>
-              </span>
-            ))}
-          </span>
-        )}
-
-        <span className="holder-front">
-          <span className="holder-border" />
-          <span className="holder-label">{title}</span>
-          <span className="holder-emblem" aria-hidden="true">
-            <HolderIconComponent size={19} strokeWidth={1.5} />
-          </span>
-        </span>
-      </span>
-    </motion.button>
-  );
-}
-
-type BreadcrumbItem = {
-  label: string;
-  onClick?: () => void;
-};
-
-function getHistoryDetailId(state: unknown, key: string): string | null {
-  if (typeof state !== "object" || state === null || !(key in state)) {
-    return null;
-  }
-
-  const value = (state as Record<string, unknown>)[key];
-
-  return typeof value === "string" ? value : null;
-}
-
-function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
-  return (
-    <nav className="breadcrumbs" aria-label="Breadcrumb">
-      <ol>
-        {items.map((item, index) => (
-          <li key={`${item.label}-${index}`}>
-            {index > 0 && <span aria-hidden="true">/</span>}
-
-            {item.onClick ? (
-              <button type="button" onClick={item.onClick}>
-                {item.label}
-              </button>
-            ) : (
-              <span
-                aria-current={index === items.length - 1 ? "page" : undefined}
-              >
-                {item.label}
-              </span>
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
-
-function SectionShell({
-  title,
-  onBack,
-  children,
-  showHeader = true,
-}: {
-  title: string;
-  onBack: () => void;
-  children: React.ReactNode;
-  showHeader?: boolean;
-}) {
-  return (
-    <motion.main
-      className="section-shell"
-      initial={{ opacity: 0, scale: 0.97, y: 20 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.98, y: 12 }}
-      transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {showHeader && (
-        <header className="section-header">
-          <Breadcrumbs
-            items={[
-              { label: "Home", onClick: onBack },
-              { label: title },
-            ]}
-          />
-          <h1>{title}</h1>
-        </header>
-      )}
-
-      {children}
-    </motion.main>
-  );
-}
-
-function ResumeSection({ onBack }: { onBack: () => void }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <SectionShell title="Resume" onBack={onBack}>
-      <div className="resume-stage">
-        <CardHolder
-          title="RESUME"
-          icon="resume"
-          items={["RESUME / CV"]}
-          open={open}
-          onOpen={() => setOpen((value) => !value)}
-        />
-
-        <div className={`resume-paper-window ${open ? "is-open" : ""}`}>
-          <a
-            className="resume-paper"
-            href={open ? profile.resume : undefined}
-            target="_blank"
-            rel="noreferrer"
-            aria-hidden={!open}
-            aria-label="Open or download Abul Jaish's resume in a new tab"
-          >
-            <Image
-              src="/resume-preview.jpg"
-              alt="Preview of Abul Jaish's resume"
-              fill
-              sizes="(max-width: 640px) 220px, 250px"
-            />
-          </a>
-        </div>
-
-        {!profile.resume && (
-          <p className="placeholder-note">
-            Resume PDF link not configured yet.
-          </p>
-        )}
-
-        {profile.resume && (
-          <a
-            className="download-action"
-            href={profile.resume}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Download size={16} />
-            Download Resume
-          </a>
-        )}
-      </div>
-    </SectionShell>
-  );
-}
-
-function ExperienceSection({ onBack }: { onBack: () => void }) {
-  const [open, setOpen] = useState(false);
-
-  const [selected, setSelected] = useState<
-    (typeof experiences)[number] | null
-  >(() => {
-    const experienceId =
-      typeof window === "undefined"
-        ? null
-        : getHistoryDetailId(window.history.state, "experienceId");
-
-    return experienceId
-      ? experiences.find((item) => item.id === experienceId) ?? null
-      : null;
-  });
-
-  function closeExperience() {
-    window.history.back();
-  }
-
-  useEffect(() => {
-    function handleEscape(event: KeyboardEvent) {
-      if (
-        event.key === "Escape" &&
-        getHistoryDetailId(window.history.state, "experienceId")
-      ) {
-        window.history.back();
-      }
-    }
-
-    function handlePopState(event: PopStateEvent) {
-      const experienceId = getHistoryDetailId(event.state, "experienceId");
-
-      setSelected(
-        experienceId
-          ? experiences.find((item) => item.id === experienceId) ?? null
-          : null
-      );
-    }
-
-    window.addEventListener("keydown", handleEscape);
-    window.addEventListener("popstate", handlePopState);
-
-    return () => {
-      window.removeEventListener("keydown", handleEscape);
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, []);
-
-  function openExperience(item: (typeof experiences)[number]) {
-    window.history.pushState(
-      { section: "experience", experienceId: item.id },
-      "",
-      "#experience"
-    );
-
-    setSelected(item);
-  }
-
-  return (
-    <SectionShell
-      title="Experience"
-      onBack={onBack}
-      showHeader={!selected}
-    >
-      {selected ? (
-        <motion.div
-          className="detail-page"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <Breadcrumbs
-            items={[
-              { label: "Home", onClick: onBack },
-              { label: "Experience", onClick: closeExperience },
-              { label: selected.role },
-            ]}
-          />
-
-          <article className="detail-screen experience-detail-screen">
-            <header className="experience-detail-heading">
-              <div className="experience-monogram" aria-hidden="true">
-                SMPYI
-              </div>
-
-              <div className="experience-heading-copy">
-                <h2>{selected.role}</h2>
-                <p>{selected.organisation}</p>
-                <span>
-                  {selected.period} / {selected.location}
-                </span>
-              </div>
-            </header>
-
-            <section className="experience-detail-section">
-              <h3>Overview</h3>
-              <p>{selected.description}</p>
-            </section>
-
-            <section className="experience-detail-section experience-contributions">
-              <h3>Key Contributions</h3>
-
-              <div className="experience-contribution-grid">
-                {selected.contributions.map((contribution) => (
-                  <article
-                    className="experience-contribution-card"
-                    key={contribution.title}
-                  >
-                    <h4>{contribution.title}</h4>
-                    <p>{contribution.description}</p>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            <footer className="experience-detail-footer">
-              <div className="technology-tags" aria-label="Technologies used">
-                {selected.technologies.map((technology) => (
-                  <span key={technology}>{technology}</span>
-                ))}
-              </div>
-            </footer>
-          </article>
-        </motion.div>
-      ) : (
-        <div
-          className={`collection-stage experience-stage ${
-            open ? "stage-open" : ""
-          }`}
-        >
-          <CardHolder
-            title="EXPERIENCE"
-            icon="experience"
-            items={experiences.map((item) => item.role)}
-            open={open}
-            onOpen={() => setOpen((value) => !value)}
-          />
-
-          <div className={`ticket-grid experience-grid ${open ? "is-visible" : ""}`}>
-            {experiences.map((item, index) => (
-              <motion.button
-                type="button"
-                key={item.id}
-                className="experience-ticket"
-                initial={false}
-                animate={
-                  open
-                    ? { opacity: 1, y: 0, rotate: 0 }
-                    : { opacity: 0, y: 70, rotate: 0 }
-                }
-                transition={{
-                  delay: open ? 0.15 + index * 0.12 : 0,
-                  duration: 0.55,
-                }}
-                onClick={() => openExperience(item)}
-              >
-                <span className="ticket-category">
-                  {item.organisation}
-                </span>
-
-                <strong>{item.role}</strong>
-
-                <span className="experience-date">
-                  {item.period} · {item.duration}
-                </span>
-
-                <span className="ticket-link">
-                  View details <ArrowUpRight size={14} />
-                </span>
-              </motion.button>
-            ))}
-          </div>
-        </div>
-      )}
-    </SectionShell>
-  );
-}
-
 export default function Portfolio() {
-  const [section, setSection] = useState<LocalSection | null>(null);
+  const router = useRouter();
   const [opening, setOpening] = useState<Section | null>(null);
   const [gridColorIndex, setGridColorIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -850,53 +467,16 @@ export default function Portfolio() {
 
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-
-      if (menuOpen) {
-        setMenuOpen(false);
-        return;
-      }
-
-      if (section) goBack();
+      if (event.key === "Escape") setMenuOpen(false);
     }
 
     window.addEventListener("keydown", handleEscape);
-
     return () => {
       window.removeEventListener("keydown", handleEscape);
     };
-  }, [menuOpen, section]);
+  }, []);
 
-  function openSection(next: Section) {
-    setMenuOpen(false);
-    setShowBoxIntro(false);
-
-    // These sections now have their own Next.js routes.
-    if (
-  next === "about" ||
-  next === "projects" ||
-  next === "contact" ||
-  next === "experience"
-) {
-  window.location.assign(`/${next}`);
-  return;
-}
-
-    // Resume and Experience remain inside this component.
-    setOpening(next);
-
-    if (navigationTimer.current) {
-      clearTimeout(navigationTimer.current);
-    }
-
-    navigationTimer.current = setTimeout(() => {
-      setSection(next);
-      setOpening(null);
-      navigationTimer.current = null;
-    }, 480);
-  }
-
-  function goBack() {
+  function resetNavigation() {
     if (navigationTimer.current) {
       clearTimeout(navigationTimer.current);
       navigationTimer.current = null;
@@ -904,27 +484,29 @@ export default function Portfolio() {
 
     setMenuOpen(false);
     setOpening(null);
-    setSection(null);
-    window.history.pushState({}, "", "/");
+  }
+
+  function openSection(next: Section) {
+    resetNavigation();
+    setShowBoxIntro(false);
+
+    setOpening(next);
+    navigationTimer.current = setTimeout(() => {
+      navigationTimer.current = null;
+      setOpening(null);
+      router.push(`/${next}`);
+    }, (boxAnimationDuration + boxStaggerDelay) * 1000);
   }
 
   return (
-    <main
-      className={`site ${
-        section ? "section-active section-dark" : "home-page"
-      }`}
-      style={{
-        backgroundColor: section ? "#262524" : undefined,
-        color: section ? "#f3efe5" : undefined,
-      }}
-    >
+    <main className="site home-page">
       <div className="paper-grain" />
 
       <nav className="top-nav" aria-label="Primary navigation">
         <button
           type="button"
           className="brand-lockup"
-          onClick={goBack}
+          onClick={resetNavigation}
           aria-label="Return to portfolio home"
         >
           <GpuLogo />
@@ -997,84 +579,72 @@ export default function Portfolio() {
         </div>
       </nav>
 
-      <AnimatePresence mode="wait">
-        {!section ? (
-          <motion.div
-            className={showBoxIntro ? "home has-box-intro" : "home"}
-            key="home"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onAnimationEnd={(event) => {
-              if (event.animationName === "projects-box-intro") {
-                setShowBoxIntro(false);
-              }
-            }}
-          >
-            <div
-              className={`perspective-grid grid-tint-${gridColorIndex}`}
-              aria-hidden="true"
-            />
+      <motion.div
+        className={showBoxIntro ? "home has-box-intro" : "home"}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        onAnimationEnd={(event) => {
+          if (event.animationName === "projects-box-intro") {
+            setShowBoxIntro(false);
+          }
+        }}
+      >
+        <div
+          className={`perspective-grid grid-tint-${gridColorIndex}`}
+          aria-hidden="true"
+        />
 
-            <section className="home-intro" aria-label="Quick overview">
-              <div className="home-intro-kicker">
-                <span>WHO AM I?</span>
-                <span>NSUT&apos;2027</span>
-              </div>
-
-              <p>
-                Hey, I&apos;m <strong>Abul Jaish</strong> — a final-year
-                engineering student at NSUT and an aspiring AI Engineer.
-                I&apos;m passionate about building intelligent applications
-                that bring together AI, data, and software development
-                to solve real-world problems.
-              </p>
-
-              <p>
-                My interests span Machine Learning, Deep Learning,
-                Generative AI, and web development. I enjoy exploring
-                new technologies, understanding how things work behind
-                the scenes, and turning ideas into functional products.
-              </p>
-            </section>
-
-            <BoxStack onOpen={openSection} opening={opening} />
-
-            <footer className="home-footer">
-              <h1>
-                <button
-                  type="button"
-                  className="name-easter-egg"
-                  onClick={() =>
-                    setGridColorIndex((index) => (index + 1) % 4)
-                  }
-                  aria-label="Abul Jaish — change grid color"
-                >
-                  <span
-                    className="name-visible"
-                    data-glitch="ABUL JAISH"
-                  >
-                    ABUL JAISH
-                  </span>
-                </button>
-              </h1>
-
-              <button
-                type="button"
-                onClick={() => openSection("contact")}
-              >
-                GET IN TOUCH
-              </button>
-            </footer>
-          </motion.div>
-        ) : (
-          <div key={section}>
-            {section === "resume" && (
-              <ResumeSection onBack={goBack} />
-            )}
+        <section className="home-intro" aria-label="Quick overview">
+          <div className="home-intro-kicker">
+            <span>WHO AM I?</span>
+            <span>NSUT&apos;2027</span>
           </div>
-        )}
-      </AnimatePresence>
+
+          <p>
+            Hey, I&apos;m <strong>Abul Jaish</strong> — a final-year
+            engineering student at NSUT and an aspiring AI Engineer.
+            I&apos;m passionate about building intelligent applications
+            that bring together AI, data, and software development
+            to solve real-world problems.
+          </p>
+
+          <p>
+            My interests span Machine Learning, Deep Learning,
+            Generative AI, and web development. I enjoy exploring
+            new technologies, understanding how things work behind
+            the scenes, and turning ideas into functional products.
+          </p>
+        </section>
+
+        <BoxStack onOpen={openSection} opening={opening} />
+
+        <footer className="home-footer">
+          <h1>
+            <button
+              type="button"
+              className="name-easter-egg"
+              onClick={() =>
+                setGridColorIndex((index) => (index + 1) % 4)
+              }
+              aria-label="Abul Jaish — change grid color"
+            >
+              <span
+                className="name-visible"
+                data-glitch="ABUL JAISH"
+              >
+                ABUL JAISH
+              </span>
+            </button>
+          </h1>
+
+          <button
+            type="button"
+            onClick={() => openSection("contact")}
+          >
+            GET IN TOUCH
+          </button>
+        </footer>
+      </motion.div>
     </main>
   );
 }
